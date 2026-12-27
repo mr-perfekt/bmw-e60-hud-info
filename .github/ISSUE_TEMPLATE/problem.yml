@@ -34,7 +34,9 @@ body:
       label: Where did the music come from?
       options:
         - Hard disk
-        - USB
+        - USB stick
+        - iPhone or iPod by cable
+        - iPhone in the cradle
         - Phone on Bluetooth
         - CarPlay
         - Something else
