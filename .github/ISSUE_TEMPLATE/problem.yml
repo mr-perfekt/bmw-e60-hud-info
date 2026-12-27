@@ -34,7 +34,7 @@ body:
       label: Where did the music come from?
       options:
         - Hard disk
-        - USB stick
+        - USB stick in the Combox's port
         - iPhone or iPod by cable
         - iPhone in the cradle
         - Phone on Bluetooth

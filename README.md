@@ -12,10 +12,12 @@ display's own firmware; the track is made up.
 
 The music can come from:
 
-- the CIC's own players: hard disk, USB, a phone on Bluetooth;
+- the CIC's hard disk, also what was imported to it from a stick: the CIC's own
+  USB port only imports, it does not play;
+- the Combox: a phone on Bluetooth, or its USB port with a stick or an iPhone;
 - CarPlay, if the [CarPlay plugin](https://github.com/wdijahah/bmw-cic-mmi) is
-  installed (2026.12.16 or newer). It is not needed: without it the CIC's own
-  players work all the same, and nothing of it is part of this plugin.
+  installed (2026.12.16 or newer). It is not needed: without it the other
+  sources work all the same, and nothing of it is part of this plugin.
 
 This is a plugin for HmiMain, the CIC's user interface. It also adds the box
 "Entertainment" to the display's menu, where the titles are switched on and
@@ -108,9 +110,9 @@ A pre-release: this build has not been in a car yet.
   were shown on 2026-12-26 and 27 by an earlier plugin that did this and the
   speed limit sign in one. This one is its music alone and was tried in
   emulators of the CIC and of the display.
-- USB was not tried in a car at all, and in the emulator only as far as being
-  found: neither a stick nor an iPhone, by cable or in the cradle. The CIC
-  has the same two players, USB 1 and 2, for a stick and an iPod.
+- The Combox's USB was not tried in a car at all, and in the emulator only as
+  far as being found: neither a stick nor an iPhone, by cable or in the cradle.
+  The CIC has the same two players, USB 1 and 2, for a stick and an iPod.
 - Before it touches HmiMain, the plugin compares the code it uses with known
   checksums; if one differs, it does nothing.
 - If HmiMain ends within 20 seconds of the plugin's start twice in a row, the
