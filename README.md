@@ -4,6 +4,12 @@ Title and artist of a new track on the factory head-up display of an
 E60-generation BMW with the CIC head unit, for a few seconds, with the picture
 BMW put into the display for it and never used.
 
+![MP3, Night Road, Emulated Band, above the speed](docs/title.png)
+
+The picture comes from an
+[emulator](https://github.com/mr-perfekt/bmw-e60-hud-emulator) that runs the
+display's own firmware; the track is made up.
+
 The music can come from:
 
 - the CIC's own players: hard disk, USB, a phone on Bluetooth;
@@ -96,11 +102,13 @@ VIN among it, and BMW's software: keep it private.
 
 ## Status
 
+A pre-release: this build has not been in a car yet.
+
 - On the author's car, an E63, titles from the hard disk, Bluetooth and CarPlay
   were shown on 2026-12-26 and 27 by an earlier plugin that did this and the
-  speed limit sign in one. This one is its music alone; it was tried in
-  emulators of the CIC and of the display, not in a car yet. USB was not tried
-  in a car at all.
+  speed limit sign in one. This one is its music alone and was tried in
+  emulators of the CIC and of the display. USB was not tried in a car at all,
+  and in the emulator only as far as being found.
 - Before it touches HmiMain, the plugin compares the code it uses with known
   checksums; if one differs, it does nothing.
 - If HmiMain ends within 20 seconds of the plugin's start twice in a row, the

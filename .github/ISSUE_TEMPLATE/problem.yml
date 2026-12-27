@@ -1,0 +1,68 @@
+name: The plugin does not work
+description: No titles, wrong titles, or trouble with the install stick
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For now only the HmiMain build `B1107-501-1121A` works; on any other build the plugin does nothing.
+
+        **This page is public. Attach only `INFLOG.TXT` and `INFPLUGIN.TXT`.** Never attach `INFBACKUP`: it holds your car's data, the VIN among it, and BMW's software.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Model and year.
+      placeholder: E61 530d, 2009
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: CIC build (HmiMain)
+      description: Leave it empty if you do not know it.
+      placeholder: B1107-501-1121A
+  - type: checkboxes
+    id: coding
+    attributes:
+      label: Coding
+      options:
+        - label: "`REMOTE_HMI` is active in the CIC (`INFLOG.TXT` shows `fREMOTE_HMI vAKTIV`)"
+        - label: "`ENTERTAINMENT_AUSSTATTUNG` is active in the head-up display"
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did the music come from?
+      options:
+        - Hard disk
+        - USB
+        - Phone on Bluetooth
+        - CarPlay
+        - Something else
+    validations:
+      required: true
+  - type: checkboxes
+    id: menu
+    attributes:
+      label: Settings > Head-up display > Info displayed
+      options:
+        - label: Entertainment is in the menu
+        - label: Entertainment is ticked
+        - label: M View is not ticked
+        - label: No route was on in BMW's navigation
+  - type: input
+    id: others
+    attributes:
+      label: Other plugins on the CIC
+      description: CarPlay, the speed limit sign, tyre pressures, others; with their versions if you know them.
+  - type: textarea
+    id: screen
+    attributes:
+      label: What do you see?
+      description: What the head-up display shows and what you expected. A photo helps; mind number plates.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: INFLOG.TXT and INFPLUGIN.TXT
+      description: Put the install stick in once more after the problem, then drag both files from it into this field.
