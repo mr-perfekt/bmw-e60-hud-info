@@ -104,12 +104,12 @@ VIN among it, and BMW's software: keep it private.
 
 ## Status
 
-A pre-release: this build has not been in a car yet.
+In use in the author's car, an E63, since 2026-12-29.
 
-- On the author's car, an E63, titles from the hard disk, Bluetooth and CarPlay
-  were shown on 2026-12-26 and 27 by an earlier plugin that did this and the
-  speed limit sign in one. This one is its music alone and was tried in
-  emulators of the CIC and of the display.
+- This build showed titles from CarPlay there, side by side with
+  [bmw-e60-hud-sli](https://github.com/mr-perfekt/bmw-e60-hud-sli) 1.1. Titles
+  from the hard disk and Bluetooth were shown on 2026-12-26 and 27 by an earlier
+  plugin that did this and the speed limit sign in one.
 - The Combox's USB was not tried in a car at all, and in the emulator only as
   far as being found: neither a stick nor an iPhone, by cable or in the cradle.
   The CIC has the same two players, USB 1 and 2, for a stick and an iPod.
