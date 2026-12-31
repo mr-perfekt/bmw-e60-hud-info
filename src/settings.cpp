@@ -23,6 +23,7 @@ const unsigned STATUS_MORE_CONTENTS = 140;
 
 const int NOT_AVAILABLE = 0xFF;
 const unsigned UNCHANGED = 0xFF;
+const int CONTENTS_CALLS = 0x40;
 const int MORE_MUSIC = 0x01;
 
 typedef void *(*ServiceObject)(int instance);
@@ -71,26 +72,31 @@ void Settings::read()
 
     contents_ = contents;
     more_ = more;
-    keep_music(more_ & MORE_MUSIC);
+    keep_selected(contents_ & CONTENTS_CALLS, more_ & MORE_MUSIC);
     char line[60];
     snprintf(line, sizeof line, "menu: display shows %02X %02X", contents_, more_);
     log_line(line);
 }
 
-bool Settings::music_on() const
+bool Settings::on(Box box) const
 {
-    return more_ != UNKNOWN && (more_ & MORE_MUSIC);
+    return more_ != UNKNOWN && (box == ENTERTAINMENT ? more_ & MORE_MUSIC : contents_ & CONTENTS_CALLS);
 }
 
-void Settings::switch_music(bool on)
+void Settings::switch_box(Box box, bool on)
 {
     char *settings = service();
 
-    if (settings && more_ != UNKNOWN) {
-        keep_music(on);
-        ((Select)SELECT.address)(settings + SELECTION, 0, contents_, UNCHANGED,
-                                 on ? more_ | MORE_MUSIC : more_ & ~MORE_MUSIC, UNCHANGED);
+    if (!settings || more_ == UNKNOWN) {
+        return;
     }
+
+    int contents = contents_, more = more_;
+    int &byte = box == ENTERTAINMENT ? more : contents;
+    int bit = box == ENTERTAINMENT ? MORE_MUSIC : CONTENTS_CALLS;
+    byte = on ? byte | bit : byte & ~bit;
+    keep_selected(contents & CONTENTS_CALLS, more & MORE_MUSIC);
+    ((Select)SELECT.address)(settings + SELECTION, 0, contents, UNCHANGED, more, UNCHANGED);
 }
 
 }

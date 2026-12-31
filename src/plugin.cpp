@@ -1,7 +1,8 @@
 // HUD info plugin for the BMW CIC (HmiMain B1107-501-1121A, QNX 6.3.2, SH4).
 // Shows title and artist of a new track on the factory head-up display for a few
 // seconds, with the picture BMW put into the display for it and never used, and
-// adds the box "Entertainment" to the display's menu.
+// adds the boxes "Entertainment" and "Incoming call" to the display's menu. The
+// calls themselves the display asks the telephone for, without the CIC.
 //
 // A thread looks once a second whether there is something to do; all that
 // touches HmiMain is done on HmiMain's own thread.
@@ -20,7 +21,7 @@
 #include "settings.h"
 #include "source.h"
 
-#define PLUGIN_VERSION "1.0"
+#define PLUGIN_VERSION "1.1"
 
 using info::LOG_DIR;
 using info::log_line;
@@ -146,14 +147,14 @@ void hmi_job(void *, int, void *)
 
     if (installed) {
         settings.read();
-        menu.add_box();
+        menu.add_boxes();
 
         if (track_wanted) {
             track_wanted = false;
             show(track, "CarPlay");
         }
 
-        for (unsigned i = 0; settings.music_on() && i < SOURCES; i++) {
+        for (unsigned i = 0; settings.on(info::ENTERTAINMENT) && i < SOURCES; i++) {
             info::Track own;
 
             if (sources[i].new_track(own)) {
@@ -187,7 +188,7 @@ void *work(void *)
 
     while (running()) {
         // The box just ticked: the track that plays already is new, too.
-        if (settings.music_on() && !track_wanted && player.new_track(track)) {
+        if (settings.on(info::ENTERTAINMENT) && !track_wanted && player.new_track(track)) {
             track_wanted = true;
         }
 

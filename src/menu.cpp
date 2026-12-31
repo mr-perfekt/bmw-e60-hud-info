@@ -24,10 +24,10 @@ const unsigned PROPERTY_LISTENERS = 0x50;
 
 // In the controller.
 const unsigned E60_KIND = 0x78;
-const unsigned CHECK_CONTROL_ROW = 0x5C, DISTANCE_ROW = 0x64;
+const unsigned CHECK_CONTROL_ROW = 0x5C, DISTANCE_ROW = 0x64, TURN_SIGNAL_ROW = 0x6C;
 
 const unsigned long ROW_TABLE = 0x091BABF0;
-const unsigned DISTANCE_NUMBER = 0x5221;
+const unsigned DISTANCE_NUMBER = 0x5221, TURN_SIGNAL_NUMBER = 0x5222;
 
 // Rows the car is not coded for are not there; the menu then holds a placeholder
 // with a number above this one, the same for all of them.
@@ -39,8 +39,8 @@ const unsigned LIST_ADD = 56, DRAWN_ADD = 3, STREAM_SEEK = 4, FACTORY_MAKE = 2;
 const unsigned ROW_SET_VISIBLE = 23, ROW_TEXT = 56, ROW_SET_CHECKED = 63, ROW_PRESSED = 65;
 const unsigned TEXT_SET_ID = 2;
 
-// The name BMW gave this box in the CCC, where it stayed hidden; translated.
-const unsigned long TEXT_ENTERTAINMENT = 0x20003220;
+// The names BMW gave these boxes in the CCC, where they stayed hidden; translated.
+const unsigned long TEXT_ENTERTAINMENT = 0x20003220, TEXT_INCOMING_CALL = 0x20007798;
 
 typedef void (*Handler)(void *controller, void *sender);
 typedef void (*Connect)(void *signal, void *controller, Handler handler, int);
@@ -87,22 +87,36 @@ void *member(void *object, unsigned offset)
     return *(void **)((char *)object + offset);
 }
 
+// The tick follows when the display has answered, as with BMW's own rows.
+template <info::Box box> void on_pressed(void *, void *)
+{
+    settings->switch_box(box, !settings->on(box));
+}
+
+// Each in the place of a row that only another kind of display has.
+const struct {
+    info::Box box;
+    unsigned row, number;
+    unsigned long text;
+    Handler pressed;
+} BOXES[] = {
+    {info::ENTERTAINMENT, DISTANCE_ROW, DISTANCE_NUMBER, TEXT_ENTERTAINMENT, &on_pressed<info::ENTERTAINMENT>},
+    {info::INCOMING_CALL, TURN_SIGNAL_ROW, TURN_SIGNAL_NUMBER, TEXT_INCOMING_CALL, &on_pressed<info::INCOMING_CALL>},
+};
+const unsigned BOX_COUNT = sizeof BOXES / sizeof BOXES[0];
+
 void show_state(void *controller)
 {
-    void *row = member(controller, DISTANCE_ROW);
-    ((SetFlag)slot(row, ROW_SET_CHECKED))(row, settings->music_on());
+    for (unsigned i = 0; i < BOX_COUNT; i++) {
+        void *row = member(controller, BOXES[i].row);
+        ((SetFlag)slot(row, ROW_SET_CHECKED))(row, settings->on(BOXES[i].box));
+    }
 }
 
 void on_status(void *controller, void *)
 {
     settings->read();
     show_state(controller);
-}
-
-// The tick follows when the display has answered, as with BMW's own rows.
-void on_pressed(void *, void *)
-{
-    settings->switch_music(!settings->music_on());
 }
 
 bool is_row(void *row)
@@ -159,30 +173,46 @@ void *copy_row(void *from, unsigned number)
     return row;
 }
 
-void add_box(void *controller, void *status)
+bool make_rows(void *controller)
 {
-    void *&row = *(void **)((char *)controller + DISTANCE_ROW);
+    for (unsigned i = 0; i < BOX_COUNT; i++) {
+        void *&row = *(void **)((char *)controller + BOXES[i].row);
 
-    if (!is_row(row)) {
-        void *copy = copy_row(member(controller, CHECK_CONTROL_ROW), DISTANCE_NUMBER);
+        if (is_row(row)) {
+            continue;
+        }
+
+        void *copy = copy_row(member(controller, CHECK_CONTROL_ROW), BOXES[i].number);
 
         if (!copy) {
-            log_line("menu: no row for the music");
-            settings = 0;
-            return;
+            return false;
         }
 
         row = copy;
     }
 
-    const unsigned long id = TEXT_ENTERTAINMENT;
-    void *text = ((Get)slot(row, ROW_TEXT))(row);
-    ((SetId)slot(text, TEXT_SET_ID))(text, &id, 1);
-    ((SetFlag)slot(row, ROW_SET_VISIBLE))(row, 1);
-    ((Connect)CONNECT_BUTTON.address)(((Get)slot(row, ROW_PRESSED))(row), controller, &on_pressed, 0);
+    return true;
+}
+
+void add_boxes(void *controller, void *status)
+{
+    if (!make_rows(controller)) {
+        log_line("menu: no rows for music and calls");
+        settings = 0;
+        return;
+    }
+
+    for (unsigned i = 0; i < BOX_COUNT; i++) {
+        void *row = member(controller, BOXES[i].row);
+        void *text = ((Get)slot(row, ROW_TEXT))(row);
+        ((SetId)slot(text, TEXT_SET_ID))(text, &BOXES[i].text, 1);
+        ((SetFlag)slot(row, ROW_SET_VISIBLE))(row, 1);
+        ((Connect)CONNECT_BUTTON.address)(((Get)slot(row, ROW_PRESSED))(row), controller, BOXES[i].pressed, 0);
+    }
+
     ((Connect)CONNECT_STATUS.address)(status, controller, &on_status, 0);
     show_state(controller);
-    log_line("menu: box for the music added");
+    log_line("menu: boxes for music and calls added");
 }
 
 }
@@ -200,8 +230,8 @@ void Menu::start()
 }
 
 // The menu's page listens to the display's answers from HmiMain's start on, and
-// is found there; so does our own part once the row is made.
-void Menu::add_box()
+// is found there; so does our own part once the rows are made.
+void Menu::add_boxes()
 {
     char *status = usable_ && settings ? (char *)settings->status() : 0;
 
@@ -225,7 +255,7 @@ void Menu::add_box()
     }
 
     if (controller && member(controller, E60_KIND)) {
-        ::add_box(controller, status);
+        ::add_boxes(controller, status);
     }
 }
 

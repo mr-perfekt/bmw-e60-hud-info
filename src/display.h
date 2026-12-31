@@ -10,9 +10,9 @@
 
 namespace info {
 
-// The menu's own messages to the display switch the music off, as BMW has no box
-// for it there. From now on they carry this instead.
-void keep_music(bool on);
+// The menu's own messages to the display switch music and calls off, as BMW has
+// no boxes for them there. From now on they carry these bits as well.
+void keep_selected(unsigned contents, unsigned more);
 
 // Everything here on HmiMain's own thread.
 class Display {

@@ -5,6 +5,9 @@
 
 namespace info {
 
+// The boxes BMW left out of the menu.
+enum Box { ENTERTAINMENT, INCOMING_CALL };
+
 // Everything here on HmiMain's own thread.
 class Settings {
 public:
@@ -16,8 +19,8 @@ public:
     void read();
 
     // The display's own setting, one for each key; false while it is not known.
-    bool music_on() const;
-    void switch_music(bool on);
+    bool on(Box box) const;
+    void switch_box(Box box, bool on);
 
     // The value the display's answers arrive in, 0 if there is none.
     void *status() const;

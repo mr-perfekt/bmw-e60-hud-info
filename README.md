@@ -19,9 +19,14 @@ The music can come from:
   installed (2026.12.16 or newer). It is not needed: without it the other
   sources work all the same, and nothing of it is part of this plugin.
 
-This is a plugin for HmiMain, the CIC's user interface. It also adds the box
-"Entertainment" to the display's menu, where the titles are switched on and
-off.
+It can also let the display show **an incoming call**: the receiver and the
+caller's name. BMW put that into the display, too, and then left its box out of
+the menu; the display gets the calls from the telephone itself, not from this
+plugin.
+
+This is a plugin for HmiMain, the CIC's user interface. It adds the boxes
+"Entertainment" and "Incoming call" to the display's menu, with the names BMW
+gave them.
 
 Use it at your own risk, and only if you can bring a CIC back on your own: keep
 the flash backup the stick makes, and have a way to write it back.
@@ -39,6 +44,7 @@ the flash backup the stick makes, and have a way to write it back.
 |---|---|---|---|
 | CIC | `REMOTE_HMI` | `aktiv` | Without it the CIC loads no plugins at all. |
 | Head-up display | `ENTERTAINMENT_AUSSTATTUNG` | `aktiv` | Without it the display shows no music. |
+| Head-up display | `TELEFON_AUSSTATTUNG` | `aktiv` | Without it the display shows no calls. |
 
 With NCS Expert: read the unit's coding, set the value, code the unit. Keep them
 in your manual changes (FSW/PSW): coding the unit again later puts them back to
@@ -53,17 +59,23 @@ Settings > Head-up display > Info displayed:
 
 - **Entertainment** switches the titles. The display keeps the choice, one for
   each key.
-- **M View has to be off**, it takes the place of the titles. Navigation need not
-  be ticked.
+- **Incoming call** switches the calls, in the same way.
+- **M View has to be off**, it takes the place of both. Navigation need not be
+  ticked.
 
 A new track shows for 4 seconds; then the display itself brings back what was
 there. A line has room for 18 characters and is cut between two words.
+
+A call shows for 5 seconds while it rings, and goes at once when it is answered
+or over. It takes the place of the arrows and of the sign for that time.
 
 ## Limits
 
 - No titles while BMW's route guidance is on: its arrows have the same place.
 - The display's picture always says "MP3", whatever the source is.
-- No radio stations, and nothing about the phone yet.
+- No radio stations.
+- Calls only from a telephone the display finds on the car's MOST ring, as the
+  Combox should be. A call in CarPlay does not pass there and is not shown.
 
 ## Beside other plugins
 
@@ -83,7 +95,7 @@ insists on finding HmiMain's own functions there has to be loaded first.
 
 1. Code the car, see above.
 2. Take a FAT32 stick (the CIC does not read exFAT) with at least 200 MB free.
-   Unpack `bmw-e60-hud-info-1.0-install.zip` from the releases into its root:
+   Unpack `bmw-e60-hud-info-1.1-install.zip` from the releases into its root:
    `copie_scr.sh` and the folder `INF` lie at the top.
 3. Start the car's electronics and wait until the CIC is fully up, then put the
    stick in. The first time it copies the flash before anything else, which
@@ -92,7 +104,7 @@ insists on finding HmiMain's own functions there has to be loaded first.
 4. Nothing to see? Check the boxes under [Use](#use), then `INFLOG.TXT` on the
    stick: `fREMOTE_HMI vAKTIV` says that the CIC's coding is right.
 
-To remove the plugin, do the same with `bmw-e60-hud-info-1.0-remove.zip`. Its
+To remove the plugin, do the same with `bmw-e60-hud-info-1.1-remove.zip`. Its
 `NOINFO.TXT` always wins: delete that file from the stick before you install
 again.
 
@@ -106,10 +118,13 @@ VIN among it, and BMW's software: keep it private.
 
 In use in the author's car, an E63, since 2026-12-29.
 
-- This build showed titles from CarPlay there, side by side with
+- 1.0 showed titles from CarPlay there, side by side with
   [bmw-e60-hud-sli](https://github.com/mr-perfekt/bmw-e60-hud-sli) 1.1. Titles
   from the hard disk and Bluetooth were shown on 2026-12-26 and 27 by an earlier
   plugin that did this and the speed limit sign in one.
+- **Incoming calls were not tried in a car yet**, only in the emulator, with the
+  display's own firmware and made-up calls. Whether the Combox answers the
+  display is not known.
 - The Combox's USB was not tried in a car at all, and in the emulator only as
   far as being found: neither a stick nor an iPhone, by cable or in the cradle.
   The CIC has the same two players, USB 1 and 2, for a stick and an iPod.
@@ -140,7 +155,7 @@ over longer ones.
 | `src/source.cpp` | the CIC's own players |
 | `src/player.cpp` | the track the CarPlay plugin plays |
 | `src/display.cpp` | the message to the display, sent through HmiMain's own channel |
-| `src/menu.cpp`, `src/settings.cpp` | the box in the CIC's menu and what the display says about it |
+| `src/menu.cpp`, `src/settings.cpp` | the boxes in the CIC's menu and what the display says about it |
 | `src/plugin.cpp` | the plugin itself |
 | `stick/` | the USB stick script |
 

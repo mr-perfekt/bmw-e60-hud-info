@@ -50,8 +50,7 @@ const unsigned MUSIC_MP3 = 8;
 const unsigned MUSIC_LINE = 18;
 
 // The menu's message: profile (2 bytes), contents, brightness, more contents, rotation.
-const unsigned SETTINGS_BLOCK = 0xE1, SELECT = 0x400, SELECT_LENGTH = 6, SELECT_MORE = 4;
-const unsigned char SELECT_UNCHANGED = 0xFF, SELECT_MUSIC = 0x01;
+const unsigned SETTINGS_BLOCK = 0xE1, SELECT = 0x400, SELECT_LENGTH = 6, SELECT_CONTENTS = 2, SELECT_MORE = 4;
 
 const unsigned SET = 0;
 const unsigned STATUS = 0x0C, RESULT = 0x0D;
@@ -65,7 +64,7 @@ typedef void (*MessageDone)(void *message);
 typedef int (*ToGateway)(void *self, unsigned own, unsigned device, unsigned block, unsigned instance,
                          unsigned function, unsigned operation, unsigned length, const unsigned char *data);
 
-volatile bool music_kept;
+volatile unsigned char kept_contents, kept_more;
 volatile unsigned refused_count;
 
 // What was in HmiMain's method tables before: its own functions, or another plugin's.
@@ -148,10 +147,12 @@ extern "C" int info_to_gateway(void *self, unsigned own, unsigned device, unsign
 {
     unsigned char selection[SELECT_LENGTH];
 
-    if (music_kept && (block & 0xFF) == SETTINGS_BLOCK && (function & 0xFFFF) == SELECT && operation == SET &&
-        length == SELECT_LENGTH && data && data[SELECT_MORE] != SELECT_UNCHANGED) {
+    if ((block & 0xFF) == SETTINGS_BLOCK && (function & 0xFFFF) == SELECT && operation == SET &&
+        length == SELECT_LENGTH && data) {
         memcpy(selection, data, sizeof selection);
-        selection[SELECT_MORE] |= SELECT_MUSIC;
+        // FF leaves a byte as it is, and stays FF here.
+        selection[SELECT_CONTENTS] |= kept_contents;
+        selection[SELECT_MORE] |= kept_more;
         data = selection;
     }
 
@@ -160,9 +161,10 @@ extern "C" int info_to_gateway(void *self, unsigned own, unsigned device, unsign
 
 namespace info {
 
-void keep_music(bool on)
+void keep_selected(unsigned contents, unsigned more)
 {
-    music_kept = on;
+    kept_contents = contents;
+    kept_more = more;
 }
 
 Display::Display() : usable_(false), number_(0), state_(0), length_(0)
