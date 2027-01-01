@@ -20,9 +20,10 @@ The music can come from:
   sources work all the same, and nothing of it is part of this plugin.
 
 It can also let the display show **an incoming call**: the receiver and the
-caller's name. BMW put that into the display, too, and then left its box out of
-the menu; the display gets the calls from the telephone itself, not from this
-plugin.
+caller's name, or the number. BMW put that into the display, too, and then left
+its box out of the menu. The display listens to telephone number 0 on the car's
+MOST ring only, and a Combox answers as number 1, 2 or 3, so this plugin passes
+the calls on.
 
 This is a plugin for HmiMain, the CIC's user interface. It adds the boxes
 "Entertainment" and "Incoming call" to the display's menu, with the names BMW
@@ -74,8 +75,9 @@ or over. It takes the place of the arrows and of the sign for that time.
 - No titles while BMW's route guidance is on: its arrows have the same place.
 - The display's picture always says "MP3", whatever the source is.
 - No radio stations.
-- Calls only from a telephone the display finds on the car's MOST ring, as the
-  Combox should be. A call in CarPlay does not pass there and is not shown.
+- Calls only from the phone that is connected to the CIC over Bluetooth, not from
+  a second one beside it. A call in CarPlay does not pass there and is not shown.
+- A call shows up to a second after the phone begins to ring.
 
 ## Beside other plugins
 
@@ -122,9 +124,9 @@ In use in the author's car, an E63, since 2026-12-29.
   [bmw-e60-hud-sli](https://github.com/mr-perfekt/bmw-e60-hud-sli) 1.1. Titles
   from the hard disk and Bluetooth were shown on 2026-12-26 and 27 by an earlier
   plugin that did this and the speed limit sign in one.
-- **Incoming calls were not tried in a car yet**, only in the emulator, with the
-  display's own firmware and made-up calls. Whether the Combox answers the
-  display is not known.
+- **Incoming calls were not tried in a car yet**, only in the emulator: a
+  simulated phone rings at the Combox's own software, and the display's own
+  firmware shows it.
 - The Combox's USB was not tried in a car at all, and in the emulator only as
   far as being found: neither a stick nor an iPhone, by cable or in the cradle.
   The CIC has the same two players, USB 1 and 2, for a stick and an iPod.

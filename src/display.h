@@ -27,17 +27,24 @@ public:
     // what was there. UTF-8. Not while a route is on.
     void show_track(const char *title, const char *artist);
 
+    // For as long as the display's coding says, 5 s by default, also in place of
+    // a route. UTF-16 with a zero at the end, or 0.
+    void show_call(const unsigned short *number, const unsigned short *name);
+    void end_call();
+
 private:
-    enum { MESSAGE_SIZE = 96 };
+    enum { MESSAGE_SIZE = 200 };
 
     void add_byte(unsigned value);
     void add_word(unsigned value);
     void add_text(const unsigned short *text, unsigned length);
     void add_line(const char *text);
+    void add_field(const unsigned short *text, unsigned size);
     void report(const char *state);
     bool navigation_guides();
     char *channel();
-    bool send(char *channel);
+    bool send(char *channel, unsigned block, unsigned function, unsigned operation);
+    bool tell_call_state(char *channel, unsigned state);
 
     bool usable_;
     unsigned char number_;

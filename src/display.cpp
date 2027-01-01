@@ -52,6 +52,11 @@ const unsigned MUSIC_LINE = 18;
 // The menu's message: profile (2 bytes), contents, brightness, more contents, rotation.
 const unsigned SETTINGS_BLOCK = 0xE1, SELECT = 0x400, SELECT_LENGTH = 6, SELECT_CONTENTS = 2, SELECT_MORE = 4;
 
+// What a telephone reports: the state and kind of two calls, number and name of two calls.
+const unsigned TELEPHONE_BLOCK = 0x50, CALL_STATE = 0x253, CALL_INFO = 0x25A;
+const unsigned IDLE = 0, RINGS = 1;
+const unsigned NUMBER_SIZE = 40, NAME_SIZE = 50;
+
 const unsigned SET = 0;
 const unsigned STATUS = 0x0C, RESULT = 0x0D;
 
@@ -242,6 +247,17 @@ void Display::add_line(const char *text)
     add_text(units, length);
 }
 
+void Display::add_field(const unsigned short *text, unsigned size)
+{
+    unsigned length = 0;
+
+    while (text && length < size && text[length]) {
+        length++;
+    }
+
+    add_text(text, length);
+}
+
 void Display::report(const char *state)
 {
     if (state != state_) {
@@ -296,17 +312,20 @@ char *Display::channel()
     return function;
 }
 
-bool Display::send(char *channel)
+// The channel is the terminal's, for the address of the display. HmiMain puts that
+// into a report of a block that is not its own, too.
+bool Display::send(char *channel, unsigned block, unsigned function, unsigned operation)
 {
     unsigned long message[16];
     memset(message, 0, sizeof message);
     ((MessageNew)MESSAGE_NEW.address)(message, -1);
     unsigned char *head = (unsigned char *)message;
-    bool good = ((MessageAddress)MESSAGE_ADDRESS.address)(channel, message, SET) != 0 && head[4] == TERMINAL_BLOCK;
+    bool good = ((MessageAddress)MESSAGE_ADDRESS.address)(channel, message, operation) != 0 && head[4] == TERMINAL_BLOCK;
 
     if (good) {
+        head[4] = block;
         head[5] = 0;
-        *(unsigned short *)(head + 6) = SHOW_MUSIC;
+        *(unsigned short *)(head + 6) = function;
         good = ((MessageAdd)MESSAGE_ADD_WORD.address)(message, data_[0] << 8 | data_[1]) != 0;
     }
 
@@ -335,7 +354,7 @@ void Display::show_track(const char *title, const char *artist)
     add_line(artist);
     add_text(0, 0);
 
-    if (!send(terminal)) {
+    if (!send(terminal, TERMINAL_BLOCK, SHOW_MUSIC, SET)) {
         log_line("display: music not sent, no more of it");
         usable_ = false;
         return;
@@ -344,6 +363,44 @@ void Display::show_track(const char *title, const char *artist)
     char text[60];
     snprintf(text, sizeof text, "display: music %u sent, refused %u", number_, refused_count);
     log_line(text);
+}
+
+bool Display::tell_call_state(char *channel, unsigned state)
+{
+    length_ = 0;
+    add_word(0);
+    add_byte(state);
+    add_byte(0);
+    add_byte(IDLE);
+    add_byte(0);
+    return send(channel, TELEPHONE_BLOCK, CALL_STATE, STATUS);
+}
+
+void Display::show_call(const unsigned short *number, const unsigned short *name)
+{
+    char *terminal = usable_ ? channel() : 0;
+
+    if (!terminal) {
+        return;
+    }
+
+    length_ = 0;
+    add_word(0);
+    add_field(number, NUMBER_SIZE);
+    add_field(name, NAME_SIZE);
+    add_text(0, 0);
+    add_text(0, 0);
+    bool sent = send(terminal, TELEPHONE_BLOCK, CALL_INFO, STATUS) && tell_call_state(terminal, RINGS);
+    log_line(sent ? "display: call shown" : "display: call not sent");
+}
+
+void Display::end_call()
+{
+    char *terminal = usable_ ? channel() : 0;
+
+    if (terminal) {
+        log_line(tell_call_state(terminal, IDLE) ? "display: call ended" : "display: end of the call not sent");
+    }
 }
 
 }

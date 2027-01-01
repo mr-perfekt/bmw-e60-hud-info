@@ -1,8 +1,8 @@
 // HUD info plugin for the BMW CIC (HmiMain B1107-501-1121A, QNX 6.3.2, SH4).
 // Shows title and artist of a new track on the factory head-up display for a few
 // seconds, with the picture BMW put into the display for it and never used, and
-// adds the boxes "Entertainment" and "Incoming call" to the display's menu. The
-// calls themselves the display asks the telephone for, without the CIC.
+// adds the boxes "Entertainment" and "Incoming call" to the display's menu. An
+// incoming call is passed on to the display, which listens to another telephone.
 //
 // A thread looks once a second whether there is something to do; all that
 // touches HmiMain is done on HmiMain's own thread.
@@ -17,6 +17,7 @@
 #include "framework.h"
 #include "log.h"
 #include "menu.h"
+#include "phone.h"
 #include "player.h"
 #include "settings.h"
 #include "source.h"
@@ -78,6 +79,7 @@ info::Source sources[] = {info::Source(32, "hard disk", info::Source::TOLD),
                           info::Source(13, "USB 2", info::Source::ASKS)};
 const unsigned SOURCES = sizeof sources / sizeof sources[0];
 info::Display display;
+info::Phone phone;
 
 // Set on HmiMain's thread.
 info::Settings settings;
@@ -143,11 +145,13 @@ void hmi_job(void *, int, void *)
         installed = display.install();
         settings.start();
         menu.start();
+        phone.start();
     }
 
     if (installed) {
         settings.read();
         menu.add_boxes();
+        phone.look(display, settings.on(info::INCOMING_CALL));
 
         if (track_wanted) {
             track_wanted = false;
